@@ -1,6 +1,6 @@
 const miniAppUrl = process.env.MINI_APP_URL;
 
-exports.handler = async function (event) {
+export const handler = async function (event) {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 200,
@@ -33,18 +33,11 @@ exports.handler = async function (event) {
     const chatId = message.chat.id;
     const text = message.text || "";
 
-    if (text.startsWith("/start")) {
-      await sendMessage(botToken, chatId, {
-        text:
-          "Привет! 👋\n\n" +
-          "Здесь удобно искать рецепты из моего Telegram-канала.\n\n" +
-          "Нажми кнопку ниже, чтобы открыть каталог.",
-      });
-    } else {
-      await sendMessage(botToken, chatId, {
-        text: "Нажми кнопку ниже, чтобы открыть каталог рецептов 👇",
-      });
-    }
+    const messageText = text.startsWith("/start")
+      ? "Привет! 👋\n\nЗдесь удобно искать рецепты из моего Telegram-канала.\n\nНажми кнопку ниже, чтобы открыть каталог."
+      : "Нажми кнопку ниже, чтобы открыть каталог рецептов 👇";
+
+    await sendMessage(botToken, chatId, messageText);
 
     return {
       statusCode: 200,
@@ -60,7 +53,7 @@ exports.handler = async function (event) {
   }
 };
 
-async function sendMessage(botToken, chatId, options) {
+async function sendMessage(botToken, chatId, text) {
   const response = await fetch(
     `https://api.telegram.org/bot${botToken}/sendMessage`,
     {
@@ -70,7 +63,7 @@ async function sendMessage(botToken, chatId, options) {
       },
       body: JSON.stringify({
         chat_id: chatId,
-        text: options.text,
+        text,
         reply_markup: {
           inline_keyboard: [
             [
